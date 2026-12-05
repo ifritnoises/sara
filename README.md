@@ -1,6 +1,6 @@
 ![Sara banner](demo/sara_banner.png)
 
-Sara is a RouterOS security assessment toolkit. It connects to a MikroTik router over the RouterOS API, finds weak configuration settings and looks up CVEs for the installed RouterOS version. Sara never changes the configuration and needs only read access.
+Sara is a RouterOS security inspector. It connects to a MikroTik router over the RouterOS API, finds weak configuration settings, hunts for signs of compromise and looks up CVEs for the installed RouterOS version. Sara never changes the configuration and needs only read access.
 
 # Disclaimer
 
@@ -11,6 +11,7 @@ Use Sara only on networks and devices you own or have permission to test. The au
 | Mode | What it does |
 |---|---|
 | `audit` | Checks the configuration for weak settings: cleartext management services, unrestricted access, exposed L2 protocols, risky services, SNMP, Wi-Fi security and more |
+| `forensic` | Hunts for signs of compromise: tunnels, proxies, malicious NAT and DNS entries, persistence through schedulers and users, traffic sniffing |
 | `cve` | Finds CVEs for the RouterOS version, read from the router or given with `--version` |
 
 # Install
@@ -79,6 +80,32 @@ Each finding shows the values read from the router, the impact and a RouterOS co
 | HW-001 | low | PoE forced on without device detection |
 | WIFI-001 | medium | PMKID enabled |
 | WIFI-002 | medium | WPS enabled |
+
+## Forensic
+
+```bash
+sara forensic $IP $USERNAME
+```
+
+Looks for artifacts an attacker leaves in the configuration after taking over a router. The checks follow the article [The Lucifer](https://ifritnoises.org/articles/the-lucifer/). Every setting found here can also be legitimate, so check each finding against your change records before removing anything. Disabled entries are reported too, because a scheduler can enable them later. Comments are shown as they are: attackers give their rules harmless names like `bandwidth-monitor` or `CCTV`.
+
+An address counts as external when it is outside the private, loopback, link-local, CGNAT and multicast ranges.
+
+| ID | Severity | Check | MITRE ATT&CK |
+|---|---|---|---|
+| IOC-001 | medium / high | SSH port forwarding enabled (high when SSH accepts any address) | T1572 |
+| IOC-002 | medium / high | SOCKS proxy enabled (high without authentication) | T1090 |
+| IOC-003 | medium / high | Web proxy enabled (high with an external parent proxy) | T1090 |
+| IOC-004 | critical | Web proxy redirects users to an external address | T1090 |
+| IOC-005 | high | NAT forwards traffic to an external address | T1599.001 |
+| IOC-006 | high | Sensitive service (RDP, SMB, SSH, ...) forwarded from any address | T1599.001 |
+| IOC-007 | high | Static DNS entry resolves to an external address | T1557 |
+| IOC-008 | medium / high | Scripts or schedulers change users, proxies, DNS, sniffer, or fetch from an external URL | T1053 |
+| IOC-009 | medium | Scheduler runs at every boot | T1053 |
+| IOC-010 | high | Custom user group can change other accounts (`policy`) | T1136.001 |
+| IOC-011 | medium | SSH public keys imported for users | T1136.001 |
+| IOC-012 | medium | Account named like a service account (`support`, `monitor`, `backup`, ...) | T1136.001 |
+| IOC-013 | medium / critical | Traffic sniffer streams packets to a remote host (critical when external) | T1040 |
 
 ## CVE Lookup
 

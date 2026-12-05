@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 authors = [{name = "Ifrit", email = "contact@ifritnoises.org"}]
 name = "sara"
-version = "1.4.1"
-description = "RouterOS Security Assessment Toolkit"
+version = "1.5.0"
+description = "RouterOS Security Inspector"
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.9"

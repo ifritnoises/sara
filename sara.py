@@ -5,7 +5,7 @@
 import argparse
 import sys
 from getpass import getpass
-from saramodules import audit, cve
+from saramodules import audit, cve, forensic
 from saramodules.api import open_api, get_settings
 from saramodules.report import header, error
 
@@ -19,10 +19,10 @@ def banner():
     \ `--.  __ _ _ __ __ _
      `--. \/ _` | '__/ _` |
     /\__/ / (_| | | | (_| |
-    \____/ \__,_|_|  \__,_| v1.4.1
+    \____/ \__,_|_|  \__,_| v1.5.0
 """)
-    print(INDENT + "Sara: RouterOS Security Assessment Toolkit")
-    print(INDENT + "Author: Ifrit")
+    print(INDENT + "Sara: RouterOS Security Inspector")
+    print(INDENT + "Author: Ifrit (Mahama Bazarov)")
     print(INDENT + "Contact: contact@ifritnoises.org\n")
 
 # connect, print device info, run the module picked by the subcommand
@@ -52,6 +52,8 @@ def run_module(args):
 
     if args.command == "audit":
         audit.run(api)
+    if args.command == "forensic":
+        forensic.run(api)
     if args.command == "cve":
         cve.run(resource.get("version"))
 
@@ -85,6 +87,14 @@ def main():
 
     # audit mode
     mode = sub.add_parser("audit", help="Run RouterOS security configuration audit")
+    mode.add_argument("ip", help="Specify RouterOS IP Address ")
+    mode.add_argument("username", help="RouterOS API Username")
+    mode.add_argument("--port", type=int, default=None, help="API port (default: 8729, or 8728 with --plaintext)")
+    mode.add_argument("--plaintext", action="store_true", help="Use unencrypted API (port 8728)")
+    mode.set_defaults(func=run_module)
+
+    # forensic mode
+    mode = sub.add_parser("forensic", help="Hunt for signs of compromise in the RouterOS configuration")
     mode.add_argument("ip", help="Specify RouterOS IP Address ")
     mode.add_argument("username", help="RouterOS API Username")
     mode.add_argument("--port", type=int, default=None, help="API port (default: 8729, or 8728 with --plaintext)")
