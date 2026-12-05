@@ -1,4 +1,4 @@
-![Sara banner](demo/sara_banner.png)
+![](demo\sara_banner.png)
 
 Sara is a RouterOS security inspector. It connects to a MikroTik router over the RouterOS API, finds weak configuration settings, hunts for signs of compromise and looks up CVEs for the installed RouterOS version. Sara never changes the configuration and needs only read access.
 
